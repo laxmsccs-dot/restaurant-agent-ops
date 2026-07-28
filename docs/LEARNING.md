@@ -56,6 +56,14 @@ Use this while we build. After each day, you should be able to explain the “wh
 **Learn:** CI/CD, env vars in cloud, production URL.  
 **Check:** What happens when you push to `main`?
 
+### Day 6 done when
+- [ ] Push/PR runs **build** in GitHub Actions
+- [ ] Push to `main` **deploys** to Firebase Hosting
+- [ ] Secrets (`VITE_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT`) are set in GitHub
+- [ ] You can open the stable Hosting URL and explain push → build → deploy
+
+Setup guide: [`docs/SETUP_DAY6_DEPLOY.md`](SETUP_DAY6_DEPLOY.md)
+
 ## Day 7 — Polish + explain
 **Build:** Errors, README architecture, demo script.  
 **Learn:** How to present E2E business + tech flow.  

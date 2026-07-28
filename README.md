@@ -44,30 +44,24 @@ Browser (React)
 
 ---
 
-## Day 5 status
+## Day 6 status
 
-Order board, Insights Agent, and role switcher (Owner / Staff / Kitchen) are in.
+CI builds on every push/PR. Deploy to **Firebase Hosting** runs on push to `main` (needs `FIREBASE_SERVICE_ACCOUNT` secret).
 
-### Run locally
+### Setup
+Follow [`docs/SETUP_DAY6_DEPLOY.md`](docs/SETUP_DAY6_DEPLOY.md)
+
+Expected live URL (after first successful deploy):
+- https://restaurant-agent-ops.web.app
+- https://restaurant-agent-ops.firebaseapp.com
+
+### Run locally (unchanged)
 
 ```bash
-cd "C:\Users\Lakshmanan Selvaraj\restaurant-agent-ops"
-npm install
 npm.cmd run dev:all
 ```
 
-- App: http://localhost:5173 → switch **Role** in header → **Orders** board / **Insights**
-- API: `/api/orchestrator`, `/api/menu-agent`, `/api/order-agent`, `/api/insights-agent`
-
-### Roles (learning)
-
-| Role | Menu edit | Create orders | Board status | Insights |
-|------|-----------|---------------|--------------|----------|
-| Owner | ✓ | ✓ | ✓ | ✓ |
-| Staff | view | ✓ | ✓ | ✗ |
-| Kitchen | ✗ | ✗ | ✓ | ✗ |
-
-Next: Day 6 — GitHub Actions CI/CD + deploy.
+Next: Day 7 — Polish + demo script.
 
 ---
 
