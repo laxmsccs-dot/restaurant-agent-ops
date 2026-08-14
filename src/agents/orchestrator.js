@@ -1,13 +1,19 @@
 /**
- * Orchestrator — routes to Menu, Order, or Insights agent.
+ * Orchestrator — routes to Menu, Order, Payment, Stock, or Insights agent.
  */
 
 import { decideRoute } from './routeDecide.js';
 import { runMenuAgent } from './menuAgent.js';
 import { runOrderAgent } from './orderAgent.js';
 import { runInsightsAgent } from './insightsAgent.js';
+import { runPaymentAgent } from './paymentAgent.js';
+import { runStockAgent } from './stockAgent.js';
 import { AGENT_NAMES } from './names.js';
-import { canAskInsightsAgent } from '../auth/roles.js';
+import {
+  canAskInsightsAgent,
+  canManagePayments,
+  canManageStock,
+} from '../auth/roles.js';
 
 export async function runOrchestrator(message, options = {}) {
   const text = (message || '').trim();
@@ -18,7 +24,7 @@ export async function runOrchestrator(message, options = {}) {
       agent: AGENT_NAMES.ORCHESTRATOR,
       routedTo: null,
       reply:
-        'One chat for staff. Try menu, “Table 4: 2 Masala Dosa”, or (owner) “what sold most today?”.',
+        'One chat for staff. Try menu, orders, “Table 6 paid by UPI”, “purchased 10 kg rice”, or (owner) insights.',
       mode: 'clarify',
     };
   }
@@ -53,6 +59,40 @@ export async function runOrchestrator(message, options = {}) {
   if (route === 'order') {
     const result = await runOrderAgent(text);
     return wrap(AGENT_NAMES.ORDER, reason, routeMode, result, Boolean(result.wrote));
+  }
+
+  if (route === 'payment') {
+    if (!canManagePayments(role)) {
+      return {
+        agent: AGENT_NAMES.ORCHESTRATOR,
+        routedTo: AGENT_NAMES.PAYMENT,
+        routeReason: reason,
+        routeMode,
+        reply:
+          'Payments are for Owner / Staff. Switch role in the header, then try again.',
+        mode: 'forbidden',
+        wrote: false,
+      };
+    }
+    const result = await runPaymentAgent(text);
+    return wrap(AGENT_NAMES.PAYMENT, reason, routeMode, result, Boolean(result.wrote));
+  }
+
+  if (route === 'stock') {
+    if (!canManageStock(role)) {
+      return {
+        agent: AGENT_NAMES.ORCHESTRATOR,
+        routedTo: AGENT_NAMES.STOCK,
+        routeReason: reason,
+        routeMode,
+        reply:
+          'Stock is for Owner / Staff. Switch role in the header, then try again.',
+        mode: 'forbidden',
+        wrote: false,
+      };
+    }
+    const result = await runStockAgent(text);
+    return wrap(AGENT_NAMES.STOCK, reason, routeMode, result, Boolean(result.wrote));
   }
 
   if (route === 'insights') {

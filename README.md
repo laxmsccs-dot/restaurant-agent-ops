@@ -67,4 +67,8 @@ Next: Day 7 — Polish + demo script.
 
 ## Future enhancement (low rework)
 
-Same skeleton supports later: inventory agent, QR customer ordering, payments, multi-restaurant, WhatsApp channel — as new modules, not a rewrite.
+**Payments (added):** Billing page + Payment Agent track paid/unpaid (cash/UPI/card) on orders — no payment gateway / KYC. Guest pays on a separate QR or cash; staff marks paid in the app. Bills include **5% GST** (CGST 2.5% + SGST 2.5% for Tamil Nadu intra-state).
+
+**Stock (added):** Grocery inventory — purchase (stock in), use/waste (stock out), low-stock alerts, Stock Agent.
+
+Same skeleton supports later: recipes (link menu → stock), staff HR, QR ordering, multi-restaurant, WhatsApp — as new modules, not a rewrite.

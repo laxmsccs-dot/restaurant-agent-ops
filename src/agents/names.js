@@ -3,4 +3,6 @@ export const AGENT_NAMES = {
   MENU: 'menu',
   ORDER: 'order',
   INSIGHTS: 'insights',
+  PAYMENT: 'payment',
+  STOCK: 'stock',
 };

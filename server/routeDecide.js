@@ -10,6 +10,36 @@ export function decideRoute(message) {
     };
   }
 
+  // Stock / groceries before menu “available” / price questions
+  if (
+    /\b(stock|grocery|groceries|inventory|purchase|purchased|bought|restock|stock\s*in|stock\s*out|reorder|low stock|running low)\b/.test(
+      q,
+    ) ||
+    /\b(used|use|waste|wasted)\s+\d+/.test(q) ||
+    /\bhow much\b.+\b(left|remaining)\b/.test(q)
+  ) {
+    return {
+      route: 'stock',
+      reason: 'Grocery / inventory language — Stock Agent',
+    };
+  }
+
+  // Payment / bill before generic "table N" → order
+  if (
+    /\b(unpaid bills?|open bills?|pending (bills?|payments?)|show unpaid|collected|collections?|payments? today)\b/.test(
+      q,
+    ) ||
+    (/table\s*\d+/.test(q) &&
+      /\b(paid|pay|payment|bill|unpaid|collect|settled|received|balance|cash|upi|card|credit|how much|amount|total)\b/.test(
+        q,
+      ))
+  ) {
+    return {
+      route: 'payment',
+      reason: 'Bill / payment language — Payment Agent (track paid, no gateway)',
+    };
+  }
+
   if (/table\s*\d+/.test(q)) {
     return {
       route: 'order',
@@ -58,6 +88,6 @@ export function decideRoute(message) {
   return {
     route: 'clarify',
     reason:
-      'Not sure — try “how much is Chicken Biryani?”, “Table 4: 2 Masala Dosa”, or “what sold most today?”',
+      'Not sure — try menu, “Table 4: 2 Masala Dosa”, “Table 6 paid by UPI”, “purchased 10 kg rice”, or “what sold most today?”',
   };
 }

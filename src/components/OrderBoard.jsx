@@ -41,11 +41,26 @@ export default function OrderBoard({
                       : 'border-slate-200'
                   }`}
                 >
-                  <p className="font-medium text-slate-900">Table {order.tableNumber}</p>
+                  <p className="font-medium text-slate-900">
+                    Table {order.tableNumber}
+                    {order.paymentStatus === 'paid' && (
+                      <span className="ml-1 text-xs font-normal text-emerald-700">
+                        · paid{order.paymentMethod ? ` ${order.paymentMethod}` : ''}
+                      </span>
+                    )}
+                    {order.paymentStatus === 'unpaid' && order.status === 'served' && (
+                      <span className="ml-1 text-xs font-normal text-amber-700">· unpaid</span>
+                    )}
+                  </p>
                   <p className="mt-1 text-slate-600">
                     {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
                   </p>
-                  <p className="text-xs text-slate-500">₹{order.total}</p>
+                  <p className="text-xs text-slate-500">
+                    ₹{order.total}
+                    {order.subtotal != null && order.subtotal !== order.total
+                      ? ` (food ₹${order.subtotal} + GST)`
+                      : ''}
+                  </p>
                   <div className="mt-2 flex flex-wrap gap-1">
                     {canEditItems && canEditOrderItems(order) && (
                       <button

@@ -37,3 +37,21 @@ export function canUseChat(role) {
 export function canAskInsightsAgent(role) {
   return role === ROLES.OWNER;
 }
+
+/** Owner + staff mark bills paid; kitchen uses the board only. */
+export function canManagePayments(role) {
+  return role === ROLES.OWNER || role === ROLES.STAFF;
+}
+
+export function canViewBilling(role) {
+  return role === ROLES.OWNER || role === ROLES.STAFF;
+}
+
+/** Owner + staff manage groceries; kitchen focuses on the order board. */
+export function canManageStock(role) {
+  return role === ROLES.OWNER || role === ROLES.STAFF;
+}
+
+export function canViewStock(role) {
+  return role === ROLES.OWNER || role === ROLES.STAFF;
+}

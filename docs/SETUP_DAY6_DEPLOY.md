@@ -51,6 +51,31 @@ Any push to `main` runs **build**, then **deploy**.
 
 Check: GitHub → **Actions** tab → green check → open Hosting URL from the deploy log / Firebase Console.
 
+## Firestore security rules (version controlled)
+
+Rules live in [`firestore.rules`](../firestore.rules) and are wired into
+`firebase.json`. The deploy job publishes them with
+`firebase deploy --only firestore:rules`, so rules change through a **reviewed commit**
+instead of a click in the Console.
+
+Why this matters: Firestore "test mode" rules expire after 30 days. When they do, the app
+fails with **“Missing or insufficient permissions”** even though the in-app Role dropdown
+says Owner — that dropdown is UI-only and is not security.
+
+### Extra permission needed once
+The `FIREBASE_SERVICE_ACCOUNT` used for hosting may not be allowed to publish rules.
+In Google Cloud Console → **IAM & Admin → IAM**, add to that service account:
+
+| Role | Why |
+|------|-----|
+| **Firebase Rules Admin** | Publish Firestore rules |
+
+If the deploy step fails with a `403` / permission error, this role is what's missing.
+
+### Adding a new collection
+Open access is granted per collection, and everything else is denied. After adding a new
+module, add its collection to `firestore.rules` or its reads will fail.
+
 ## What is live vs local
 
 | Piece | On Firebase Hosting URL |

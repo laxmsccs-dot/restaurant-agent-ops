@@ -8,6 +8,10 @@ const EXAMPLES = [
   { label: 'Order', text: 'Table 4: 2 Masala Dosa, 1 Filter Coffee' },
   { label: 'Add', text: 'Table 6 add 1 Tea' },
   { label: 'Cancel', text: 'Table 6 cancel Chicken Biryani' },
+  { label: 'Pay', text: 'Table 6 paid by UPI' },
+  { label: 'Unpaid', text: 'Show unpaid bills' },
+  { label: 'Stock', text: 'purchased 10 kg rice' },
+  { label: 'Low', text: 'show low stock' },
   { label: 'Insights', text: 'What sold most today?' },
 ];
 
@@ -17,7 +21,7 @@ export default function ChatPage() {
   const [messages, setMessages] = useState([
     {
       role: 'system',
-      text: 'One chat box. Orchestrator routes to Menu, Order, or Insights (owner).',
+      text: 'One chat box. Orchestrator routes to Menu, Order, Payment, Stock, or Insights (owner).',
     },
   ]);
   const [busy, setBusy] = useState(false);

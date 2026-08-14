@@ -17,11 +17,14 @@ import {
   orderBy,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../config/firebase.js';
+import { computeGst } from './gst.js';
 
 const COLLECTION = 'orders';
 const LOCAL_KEY = 'rao_orders';
 
 export const ORDER_STATUSES = ['new', 'preparing', 'ready', 'served'];
+export const PAYMENT_STATUSES = ['unpaid', 'paid', 'partial'];
+export const PAYMENT_METHODS = ['cash', 'upi', 'card', 'credit'];
 
 function readLocal() {
   const raw = localStorage.getItem(LOCAL_KEY);
@@ -38,10 +41,24 @@ function writeLocal(orders) {
 
 function normalizeOrder(id, data) {
   const items = Array.isArray(data.items) ? data.items : [];
-  const total = items.reduce(
+  const foodSubtotal = items.reduce(
     (sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1),
     0,
   );
+  const tax = computeGst(foodSubtotal);
+  const paymentStatus = PAYMENT_STATUSES.includes(data.paymentStatus)
+    ? data.paymentStatus
+    : 'unpaid';
+  const paymentMethod = PAYMENT_METHODS.includes(data.paymentMethod)
+    ? data.paymentMethod
+    : '';
+  const paidAmount =
+    data.paidAmount != null && data.paidAmount !== ''
+      ? Number(data.paidAmount) || 0
+      : paymentStatus === 'paid'
+        ? tax.total
+        : 0;
+
   return {
     id,
     tableNumber: Number(data.tableNumber) || 0,
@@ -52,7 +69,18 @@ function normalizeOrder(id, data) {
     })),
     status: ORDER_STATUSES.includes(data.status) ? data.status : 'new',
     note: data.note ?? '',
-    total,
+    /** Food amount before GST */
+    subtotal: tax.subtotal,
+    cgst: tax.cgst,
+    sgst: tax.sgst,
+    gst: tax.gst,
+    /** Payable total (food + CGST + SGST) */
+    total: tax.total,
+    paymentStatus,
+    paymentMethod,
+    paidAmount,
+    paidAt: data.paidAt ?? null,
+    paymentNote: data.paymentNote ?? '',
     createdAt: data.createdAt ?? null,
   };
 }
@@ -106,6 +134,11 @@ export async function createOrder(input) {
     items,
     status: 'new',
     note: String(input.note || '').trim(),
+    paymentStatus: 'unpaid',
+    paymentMethod: '',
+    paidAmount: 0,
+    paidAt: null,
+    paymentNote: '',
   };
 
   if (!isFirebaseConfigured) {
@@ -253,4 +286,59 @@ export function nextStatus(current) {
 
 export function canEditOrderItems(order) {
   return Boolean(order && order.status !== 'served');
+}
+
+/**
+ * Record payment on an order (no gateway — staff confirms cash/UPI/card).
+ * @param {{ method?: string, paidAmount?: number, note?: string }} input
+ */
+export async function markOrderPaid(id, input = {}) {
+  const orders = await listOrders();
+  const order = orders.find((o) => o.id === id);
+  if (!order) throw new Error('Order not found');
+
+  const method = PAYMENT_METHODS.includes(input.method) ? input.method : 'cash';
+  const amount =
+    input.paidAmount != null && input.paidAmount !== ''
+      ? Number(input.paidAmount)
+      : order.total;
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new Error('Invalid paid amount');
+  }
+
+  let paymentStatus = 'paid';
+  if (amount <= 0) paymentStatus = 'unpaid';
+  else if (amount + 0.001 < order.total) paymentStatus = 'partial';
+
+  const paidAt = new Date().toISOString();
+  const patch = {
+    paymentStatus,
+    paymentMethod: paymentStatus === 'unpaid' ? '' : method,
+    paidAmount: paymentStatus === 'unpaid' ? 0 : amount,
+    paidAt: paymentStatus === 'unpaid' ? null : paidAt,
+    paymentNote: String(input.note || '').trim(),
+  };
+
+  if (!isFirebaseConfigured) {
+    const list = readLocal();
+    const idx = list.findIndex((o) => o.id === id);
+    if (idx < 0) throw new Error('Order not found');
+    list[idx] = normalizeOrder(id, { ...list[idx], ...patch });
+    writeLocal(list);
+    return list[idx];
+  }
+
+  await updateDoc(doc(db, COLLECTION, id), patch);
+  return normalizeOrder(id, { ...order, ...patch });
+}
+
+export async function markOrderUnpaid(id) {
+  return markOrderPaid(id, { method: 'cash', paidAmount: 0, note: '' });
+}
+
+/** Newest order for a table (any kitchen status) — used for billing. */
+export async function getLatestOrderForTable(tableNumber) {
+  const table = Number(tableNumber);
+  const orders = await listOrders();
+  return orders.find((o) => o.tableNumber === table) || null;
 }

@@ -80,11 +80,23 @@ export default function InsightsPage() {
       {loading || !summary ? (
         <p className="text-sm text-slate-500">Loading…</p>
       ) : (
-        <section className="grid gap-3 sm:grid-cols-3">
-          <Stat label="Orders today" value={summary.orderCount} />
-          <Stat label="Items sold" value={summary.itemCount} />
-          <Stat label="Revenue" value={`₹${summary.revenue}`} />
-        </section>
+        <>
+          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label="Orders today" value={summary.orderCount} />
+            <Stat label="Items sold" value={summary.itemCount} />
+            <Stat label="Order total" value={`₹${summary.revenue}`} />
+            <Stat label="Collected" value={`₹${summary.collected ?? 0}`} />
+          </section>
+          {summary.unpaidTotal > 0 && (
+            <p className="text-sm text-amber-800">
+              Unpaid still due: ₹{summary.unpaidTotal} — settle on{' '}
+              <Link to="/billing" className="underline">
+                Billing
+              </Link>
+              .
+            </p>
+          )}
+        </>
       )}
 
       {summary?.topDish && (

@@ -9,6 +9,8 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { parseOrderMessage } from './orderParse.js';
+import { parsePaymentMessage } from './paymentParse.js';
+import { parseStockMessage } from './stockParse.js';
 import { decideRoute } from './routeDecide.js';
 import { answerInsightsFromRules } from './insightsRules.js';
 import { normalizeFoodText } from './foodText.js';
@@ -62,6 +64,55 @@ app.post('/api/insights-agent', (req, res) => {
   } catch (error) {
     console.error('insights-agent error:', error);
     res.status(500).json({ error: error.message || 'Insights agent failed' });
+  }
+});
+
+app.post('/api/stock-agent', (req, res) => {
+  try {
+    const message = String(req.body?.message || '').trim();
+    const items = Array.isArray(req.body?.items) ? req.body.items : [];
+    if (!message) {
+      return res.status(400).json({ error: 'message is required' });
+    }
+    const parsed = parseStockMessage(message, items);
+    return res.json({
+      reply: parsed.reply,
+      action: parsed.action,
+      itemName: parsed.itemName,
+      qty: parsed.qty,
+      unitHint: parsed.unitHint,
+      mode: 'rules',
+      note: parsed.action
+        ? 'Stock Agent parsed the request. Client will update inventory.'
+        : undefined,
+    });
+  } catch (error) {
+    console.error('stock-agent error:', error);
+    res.status(500).json({ error: error.message || 'Stock agent failed' });
+  }
+});
+
+app.post('/api/payment-agent', (req, res) => {
+  try {
+    const message = String(req.body?.message || '').trim();
+    if (!message) {
+      return res.status(400).json({ error: 'message is required' });
+    }
+    const parsed = parsePaymentMessage(message);
+    return res.json({
+      reply: parsed.reply,
+      action: parsed.action,
+      tableNumber: parsed.tableNumber,
+      method: parsed.method,
+      paidAmount: parsed.paidAmount,
+      mode: 'rules',
+      note: parsed.action
+        ? 'Payment Agent parsed the request. Client will update the order bill.'
+        : undefined,
+    });
+  } catch (error) {
+    console.error('payment-agent error:', error);
+    res.status(500).json({ error: error.message || 'Payment agent failed' });
   }
 });
 
@@ -222,7 +273,9 @@ function answerFromRules(message, dishes) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Agent API on http://localhost:${PORT} (menu + order + insights + orchestrator)`);
+  console.log(
+    `Agent API on http://localhost:${PORT} (menu + order + payment + stock + insights + orchestrator)`,
+  );
   console.log(
     process.env.GEMINI_API_KEY?.trim()
       ? 'Gemini: configured'

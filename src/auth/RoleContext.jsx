@@ -9,6 +9,10 @@ import {
   canViewInsights,
   canUseChat,
   canAskInsightsAgent,
+  canManagePayments,
+  canViewBilling,
+  canManageStock,
+  canViewStock,
 } from './roles.js';
 
 const RoleContext = createContext(null);
@@ -37,6 +41,10 @@ export function RoleProvider({ children }) {
     canViewInsights: canViewInsights(role),
     canUseChat: canUseChat(role),
     canAskInsightsAgent: canAskInsightsAgent(role),
+    canManagePayments: canManagePayments(role),
+    canViewBilling: canViewBilling(role),
+    canManageStock: canManageStock(role),
+    canViewStock: canViewStock(role),
   };
 
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;

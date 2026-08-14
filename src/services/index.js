@@ -19,12 +19,43 @@ export {
   nextStatus,
   getOrdersStorageMode,
   ORDER_STATUSES,
+  PAYMENT_STATUSES,
+  PAYMENT_METHODS,
   addItemsToOrder,
   removeItemFromOrder,
   getOpenOrderForTable,
+  getLatestOrderForTable,
   canEditOrderItems,
+  markOrderPaid,
+  markOrderUnpaid,
 } from './orderService.js';
 
+export {
+  summarizePayments,
+  listBillsToday,
+  formatBillLine,
+  GST_CONFIG,
+  computeGst,
+  formatGstBreakdown,
+} from './paymentService.js';
+
 export { summarizeOrders, isToday } from './insightsService.js';
+
+export {
+  listStockItems,
+  addStockItem,
+  updateStockItem,
+  removeStockItem,
+  adjustStock,
+  seedStockIfEmpty,
+  getLowStockItems,
+  findStockItemByName,
+  summarizeStock,
+  getStockStorageMode,
+  listStockMovements,
+  summarizeMovements,
+  MOVEMENT_TYPES,
+  STOCK_UNITS,
+} from './stockService.js';
 
 export const SERVICES_READY_FROM = 'Day 2';

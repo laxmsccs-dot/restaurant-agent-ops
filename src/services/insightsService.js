@@ -48,10 +48,24 @@ export function summarizeOrders(orders) {
   const ranked = [...byDish.values()].sort((a, b) => b.qty - a.qty);
   const top = ranked[0] || null;
 
+  const collected = today.reduce((sum, o) => {
+    if (o.paymentStatus === 'paid') return sum + (Number(o.paidAmount) || Number(o.total) || 0);
+    if (o.paymentStatus === 'partial') return sum + (Number(o.paidAmount) || 0);
+    return sum;
+  }, 0);
+  const unpaidTotal = today.reduce((sum, o) => {
+    if (o.paymentStatus === 'paid') return sum;
+    const total = Number(o.total) || 0;
+    const paid = Number(o.paidAmount) || 0;
+    return sum + Math.max(0, total - paid);
+  }, 0);
+
   return {
     orderCount: today.length,
     itemCount,
     revenue,
+    collected,
+    unpaidTotal,
     topDish: top,
     ranked,
     byStatus: {

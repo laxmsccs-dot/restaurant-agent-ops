@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Learning project: the app has no Firebase Auth yet, so access is open.
+// Roles (Owner / Staff / Kitchen) are enforced in the UI only — they are NOT
+// security. Do not store real customer data under these rules.
+//
+// When you add a new module, add its collection here or reads will fail with
+// "Missing or insufficient permissions".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Day 2 — menu dishes
+    match /menu/{dishId} {
+      allow read, write: if true;
+    }
+
+    // Day 3 — orders (also carries payment fields: paymentStatus, paidAmount…)
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+
+    // Stock module — grocery items
+    match /stock/{itemId} {
+      allow read, write: if true;
+    }
+
+    // Stock module — append-only movement ledger (purchase / use / waste)
+    match /stockMovements/{movementId} {
+      allow read, write: if true;
+    }
+
+    // Anything not listed above is denied
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
