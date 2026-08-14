@@ -117,10 +117,12 @@ export default function MenuPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div data-testid="page-menu" className="space-y-6">
       <header>
         <p className="text-sm font-medium text-teal-700">Day 2 · Menu + Menu Agent</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Menu</h1>
+        <h1 data-testid="page-heading" className="mt-1 text-2xl font-semibold text-slate-900">
+          Menu
+        </h1>
         <p className="mt-2 text-slate-600">
           Add and edit dishes, then ask the Menu Agent (e.g. “what’s vegetarian?”). The agent
           reads your menu data — it does not invent dishes.
@@ -134,7 +136,10 @@ export default function MenuPage() {
       </header>
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p
+          data-testid="page-error"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
           {error}
         </p>
       )}
@@ -150,10 +155,11 @@ export default function MenuPage() {
               still ask the Menu Agent on the right.
             </p>
           ) : (
-          <form onSubmit={onSubmit} className="mt-3 space-y-3">
+          <form data-testid="dish-form" onSubmit={onSubmit} className="mt-3 space-y-3">
             <label className="block text-sm">
               <span className="text-slate-600">Name</span>
               <input
+                data-testid="dish-name-input"
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -166,6 +172,7 @@ export default function MenuPage() {
                 <input
                   type="number"
                   min="0"
+                  data-testid="dish-price-input"
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
@@ -175,6 +182,7 @@ export default function MenuPage() {
               <label className="block text-sm">
                 <span className="text-slate-600">Category</span>
                 <input
+                  data-testid="dish-category-input"
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -184,6 +192,7 @@ export default function MenuPage() {
             <label className="block text-sm">
               <span className="text-slate-600">Description</span>
               <input
+                data-testid="dish-description-input"
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -193,6 +202,7 @@ export default function MenuPage() {
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
+                  data-testid="dish-vegetarian-checkbox"
                   checked={form.vegetarian}
                   onChange={(e) => setForm({ ...form, vegetarian: e.target.checked })}
                 />
@@ -201,6 +211,7 @@ export default function MenuPage() {
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
+                  data-testid="dish-available-checkbox"
                   checked={form.available}
                   onChange={(e) => setForm({ ...form, available: e.target.checked })}
                 />
@@ -210,6 +221,7 @@ export default function MenuPage() {
             <div className="flex gap-2">
               <button
                 type="submit"
+                data-testid="dish-submit"
                 disabled={saving}
                 className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
               >
@@ -218,6 +230,7 @@ export default function MenuPage() {
               {editingId && (
                 <button
                   type="button"
+                  data-testid="dish-cancel-edit"
                   onClick={resetForm}
                   className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700"
                 >
@@ -237,6 +250,7 @@ export default function MenuPage() {
           </p>
           <form onSubmit={onAsk} className="mt-3 space-y-3">
             <input
+              data-testid="menu-agent-input"
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
@@ -244,6 +258,7 @@ export default function MenuPage() {
             />
             <button
               type="submit"
+              data-testid="menu-agent-submit"
               disabled={asking}
               className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
             >
@@ -251,11 +266,19 @@ export default function MenuPage() {
             </button>
           </form>
           {agentReply && (
-            <div className="mt-3 rounded-lg border border-teal-100 bg-teal-50/60 p-3 text-sm">
+            <div
+              data-testid="menu-agent-reply"
+              className="mt-3 rounded-lg border border-teal-100 bg-teal-50/60 p-3 text-sm"
+            >
               <p className="text-xs font-medium uppercase tracking-wide text-teal-800">
                 {agentReply.agent} · {agentReply.mode || 'reply'}
               </p>
-              <p className="mt-1 text-slate-800 whitespace-pre-wrap">{agentReply.reply}</p>
+              <p
+                data-testid="menu-agent-reply-text"
+                className="mt-1 text-slate-800 whitespace-pre-wrap"
+              >
+                {agentReply.reply}
+              </p>
               {agentReply.note && (
                 <p className="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1">
                   {agentReply.note}
@@ -268,9 +291,12 @@ export default function MenuPage() {
 
       <section className="rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-4 py-3 flex items-center justify-between">
-          <h2 className="font-semibold text-slate-900">Dishes ({dishes.length})</h2>
+          <h2 data-testid="dish-count" data-count={dishes.length} className="font-semibold text-slate-900">
+            Dishes ({dishes.length})
+          </h2>
           <button
             type="button"
+            data-testid="menu-refresh"
             onClick={refresh}
             className="text-sm text-teal-700 hover:underline"
           >
@@ -280,20 +306,25 @@ export default function MenuPage() {
         {loading ? (
           <p className="p-4 text-sm text-slate-500">Loading…</p>
         ) : dishes.length === 0 ? (
-          <p className="p-4 text-sm text-slate-500">No dishes yet — add one on the left.</p>
+          <p data-testid="dish-empty" className="p-4 text-sm text-slate-500">
+            No dishes yet — add one on the left.
+          </p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul data-testid="dish-list" className="divide-y divide-slate-100">
             {dishes.map((dish) => (
               <li
                 key={dish.id}
+                data-testid="dish-row"
+                data-dish-name={dish.name}
+                data-price={dish.price}
                 className="flex flex-wrap items-start justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <p className="font-medium text-slate-900">
+                  <p data-testid="dish-row-name" className="font-medium text-slate-900">
                     {dish.name}{' '}
                     <span className="font-normal text-slate-500">₹{dish.price}</span>
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p data-testid="dish-row-meta" className="text-sm text-slate-500">
                     {dish.category}
                     {dish.vegetarian ? ' · veg' : ' · non-veg'}
                     {dish.available ? '' : ' · unavailable'}
@@ -306,6 +337,7 @@ export default function MenuPage() {
                 <div className="flex gap-2">
                   <button
                     type="button"
+                    data-testid="dish-edit"
                     onClick={() => startEdit(dish)}
                     className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                   >
@@ -313,6 +345,7 @@ export default function MenuPage() {
                   </button>
                   <button
                     type="button"
+                    data-testid="dish-delete"
                     onClick={() => onDelete(dish.id)}
                     className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
                   >

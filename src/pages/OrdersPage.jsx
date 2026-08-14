@@ -171,10 +171,12 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div data-testid="page-orders" className="space-y-6">
       <header>
         <p className="text-sm font-medium text-teal-700">Orders · add / cancel items</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Orders</h1>
+        <h1 data-testid="page-heading" className="mt-1 text-2xl font-semibold text-slate-900">
+          Orders
+        </h1>
         <p className="mt-2 text-slate-600">
           Role: <strong>{label}</strong>. Edit items on an open order, or ask the agent:{' '}
           <code className="rounded bg-slate-100 px-1 text-xs">Table 6 add 1 Tea</code> /{' '}
@@ -190,7 +192,10 @@ export default function OrdersPage() {
       </header>
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p
+          data-testid="page-error"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
           {error}
         </p>
       )}
@@ -198,7 +203,12 @@ export default function OrdersPage() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold text-slate-900">Order board</h2>
-          <button type="button" onClick={refresh} className="text-sm text-teal-700 hover:underline">
+          <button
+            type="button"
+            data-testid="orders-refresh"
+            onClick={refresh}
+            className="text-sm text-teal-700 hover:underline"
+          >
             Refresh
           </button>
         </div>
@@ -219,21 +229,28 @@ export default function OrdersPage() {
       </section>
 
       {editingOrder && canCreateOrders && (
-        <section className="rounded-xl border border-teal-200 bg-teal-50/40 p-4">
+        <section
+          data-testid="order-edit-panel"
+          data-order-id={editingOrder.id}
+          className="rounded-xl border border-teal-200 bg-teal-50/40 p-4"
+        >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="font-semibold text-slate-900">
+              <h2 data-testid="order-edit-title" className="font-semibold text-slate-900">
                 Edit Table {editingOrder.tableNumber}{' '}
                 <span className="text-xs font-normal uppercase text-slate-500">
                   ({editingOrder.status})
                 </span>
               </h2>
               {!canEditOrderItems(editingOrder) && (
-                <p className="mt-1 text-sm text-amber-800">Served orders cannot be edited.</p>
+                <p data-testid="order-edit-locked" className="mt-1 text-sm text-amber-800">
+                  Served orders cannot be edited.
+                </p>
               )}
             </div>
             <button
               type="button"
+              data-testid="order-edit-close"
               onClick={() => setEditingOrder(null)}
               className="text-sm text-slate-600 hover:underline"
             >
@@ -243,10 +260,13 @@ export default function OrdersPage() {
 
           {canEditOrderItems(editingOrder) && (
             <>
-              <ul className="mt-3 space-y-2">
+              <ul data-testid="order-edit-items" className="mt-3 space-y-2">
                 {editingOrder.items.map((item) => (
                   <li
                     key={item.name}
+                    data-testid="order-edit-item"
+                    data-item-name={item.name}
+                    data-qty={item.qty}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
                   >
                     <span>
@@ -254,6 +274,7 @@ export default function OrdersPage() {
                     </span>
                     <button
                       type="button"
+                      data-testid="order-edit-cancel-item"
                       onClick={() => onCancelLine(item)}
                       className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
                     >
@@ -267,6 +288,7 @@ export default function OrdersPage() {
                 <label className="block text-sm flex-1 min-w-[10rem]">
                   <span className="text-slate-600">Add dish</span>
                   <select
+                    data-testid="order-edit-dish-select"
                     className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
                     value={editDishId}
                     onChange={(e) => setEditDishId(e.target.value)}
@@ -283,6 +305,7 @@ export default function OrdersPage() {
                   <input
                     type="number"
                     min="1"
+                    data-testid="order-edit-qty-input"
                     className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
                     value={editQty}
                     onChange={(e) => setEditQty(e.target.value)}
@@ -290,6 +313,7 @@ export default function OrdersPage() {
                 </label>
                 <button
                   type="button"
+                  data-testid="order-edit-add"
                   onClick={onAddToEditing}
                   className="rounded-md bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800"
                 >
@@ -305,12 +329,13 @@ export default function OrdersPage() {
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <h2 className="font-semibold text-slate-900">Create order (manual)</h2>
-            <form onSubmit={onCreate} className="mt-3 space-y-3">
+            <form data-testid="order-form" onSubmit={onCreate} className="mt-3 space-y-3">
               <label className="block text-sm">
                 <span className="text-slate-600">Table number</span>
                 <input
                   type="number"
                   min="1"
+                  data-testid="order-table-input"
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                   value={tableNumber}
                   onChange={(e) => setTableNumber(e.target.value)}
@@ -321,6 +346,7 @@ export default function OrdersPage() {
                 <label className="block text-sm flex-1 min-w-[10rem]">
                   <span className="text-slate-600">Dish</span>
                   <select
+                    data-testid="order-dish-select"
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                     value={selectedDishId}
                     onChange={(e) => setSelectedDishId(e.target.value)}
@@ -337,6 +363,7 @@ export default function OrdersPage() {
                   <input
                     type="number"
                     min="1"
+                    data-testid="order-qty-input"
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                     value={qty}
                     onChange={(e) => setQty(e.target.value)}
@@ -344,6 +371,7 @@ export default function OrdersPage() {
                 </label>
                 <button
                   type="button"
+                  data-testid="order-add-item"
                   onClick={addLineItem}
                   className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                 >
@@ -351,9 +379,9 @@ export default function OrdersPage() {
                 </button>
               </div>
               {lineItems.length > 0 && (
-                <ul className="text-sm space-y-1">
+                <ul data-testid="order-line-items" className="text-sm space-y-1">
                   {lineItems.map((item) => (
-                    <li key={item.name}>
+                    <li key={item.name} data-testid="order-line-item" data-item-name={item.name}>
                       {item.qty}× {item.name} — ₹{item.price * item.qty}
                     </li>
                   ))}
@@ -361,6 +389,7 @@ export default function OrdersPage() {
               )}
               <button
                 type="submit"
+                data-testid="order-submit"
                 disabled={saving || !lineItems.length}
                 className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
               >
@@ -376,12 +405,14 @@ export default function OrdersPage() {
             </p>
             <form onSubmit={onAskAgent} className="mt-3 space-y-3">
               <input
+                data-testid="order-agent-input"
                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                 value={agentMessage}
                 onChange={(e) => setAgentMessage(e.target.value)}
               />
               <button
                 type="submit"
+                data-testid="order-agent-submit"
                 disabled={asking}
                 className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
               >
@@ -389,12 +420,17 @@ export default function OrdersPage() {
               </button>
             </form>
             {agentReply && (
-              <div className="mt-3 rounded-lg border border-teal-100 bg-teal-50/60 p-3 text-sm">
+              <div
+                data-testid="order-agent-reply"
+                className="mt-3 rounded-lg border border-teal-100 bg-teal-50/60 p-3 text-sm"
+              >
                 <p className="text-xs font-medium uppercase text-teal-800">
                   {agentReply.agent} · {agentReply.mode || 'reply'}
                   {agentReply.wrote ? ' · wrote to DB' : ''}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap">{agentReply.reply}</p>
+                <p data-testid="order-agent-reply-text" className="mt-1 whitespace-pre-wrap">
+                  {agentReply.reply}
+                </p>
               </div>
             )}
           </div>

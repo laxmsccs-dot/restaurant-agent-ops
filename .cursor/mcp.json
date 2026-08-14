@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "restaurant-ops-qa": {
+      "command": "node",
+      "args": ["mcp/qaServer.js"]
+    }
+  }
+}

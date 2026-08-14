@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 
 export default function HomePage() {
   return (
-    <div className="space-y-6">
+    <div data-testid="page-home" className="space-y-6">
       <section className="rounded-2xl bg-gradient-to-br from-teal-800 to-slate-900 px-6 py-10 text-white">
         <p className="text-sm uppercase tracking-widest text-teal-200">
           Ops · Menu · Orders · Billing · Stock · Agents
         </p>
-        <h1 className="mt-2 text-3xl font-semibold">Restaurant operations with AI agents</h1>
+        <h1 data-testid="page-heading" className="mt-2 text-3xl font-semibold">
+          Restaurant operations with AI agents
+        </h1>
         <p className="mt-3 max-w-xl text-teal-50/90">
           Orders, GST bills, grocery stock, and specialist agents behind one orchestrator.
           Switch Role in the header to see permissions.

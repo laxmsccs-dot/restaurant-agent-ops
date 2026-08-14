@@ -92,9 +92,11 @@ export default function BillingPage() {
 
   if (!canViewBilling) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
+      <div data-testid="billing-locked" className="rounded-xl border border-amber-200 bg-amber-50 p-6">
         <p className="text-sm font-medium text-amber-900">Payments</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Billing locked</h1>
+        <h1 data-testid="page-heading" className="mt-1 text-2xl font-semibold text-slate-900">
+          Billing locked
+        </h1>
         <p className="mt-3 text-slate-700">
           You are <strong>{label}</strong>. Only Owner / Staff track bills. Kitchen uses the
           Orders board.
@@ -104,10 +106,12 @@ export default function BillingPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div data-testid="page-billing" className="space-y-6">
       <header>
         <p className="text-sm font-medium text-teal-700">Payments · no gateway · TN GST</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Billing</h1>
+        <h1 data-testid="page-heading" className="mt-1 text-2xl font-semibold text-slate-900">
+          Billing
+        </h1>
         <p className="mt-2 text-slate-600">
           Practical flow: <strong>Print bill</strong> (still unpaid) → guest takes it to the
           counter → pay cash/UPI on scanner → counter <strong>Mark paid</strong>. Food GST is{' '}
@@ -116,7 +120,10 @@ export default function BillingPage() {
       </header>
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p
+          data-testid="page-error"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
           {error}
         </p>
       )}
@@ -124,28 +131,35 @@ export default function BillingPage() {
       {loading || !summary ? (
         <p className="text-sm text-slate-500">Loading bills…</p>
       ) : (
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <section data-testid="billing-summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: 'Food (ex-GST)', value: `₹${summary.foodSubtotal}` },
-            { label: 'CGST 2.5%', value: `₹${summary.cgstTotal}` },
-            { label: 'SGST 2.5%', value: `₹${summary.sgstTotal}` },
-            { label: 'Billed (incl. GST)', value: `₹${summary.billed}` },
-            { label: 'Collected', value: `₹${summary.collected}` },
-            { label: 'Unpaid due', value: `₹${summary.unpaidTotal}` },
+            { testId: 'stat-food', label: 'Food (ex-GST)', amount: summary.foodSubtotal },
+            { testId: 'stat-cgst', label: 'CGST 2.5%', amount: summary.cgstTotal },
+            { testId: 'stat-sgst', label: 'SGST 2.5%', amount: summary.sgstTotal },
+            { testId: 'stat-billed', label: 'Billed (incl. GST)', amount: summary.billed },
+            { testId: 'stat-collected', label: 'Collected', amount: summary.collected },
+            { testId: 'stat-unpaid', label: 'Unpaid due', amount: summary.unpaidTotal },
           ].map((stat) => (
             <div
               key={stat.label}
+              data-testid={stat.testId}
+              data-value={stat.amount}
               className="rounded-xl border border-slate-200 bg-white px-4 py-3"
             >
               <p className="text-xs uppercase tracking-wide text-slate-500">{stat.label}</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{stat.value}</p>
+              <p className="mt-1 text-lg font-semibold text-slate-900">₹{stat.amount}</p>
             </div>
           ))}
         </section>
       )}
 
       {summary && (
-        <p className="text-sm text-slate-600">
+        <p
+          data-testid="billing-counts"
+          data-paid-count={summary.paidCount}
+          data-unpaid-count={summary.unpaidCount}
+          className="text-sm text-slate-600"
+        >
           {summary.paidCount} paid · {summary.unpaidCount} open · by method — cash ₹
           {summary.byMethod.cash} · UPI ₹{summary.byMethod.upi} · card ₹{summary.byMethod.card} ·
           credit ₹{summary.byMethod.credit}
@@ -160,20 +174,28 @@ export default function BillingPage() {
         </p>
 
         {loading ? null : orders.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-500">No orders today yet.</p>
+          <p data-testid="bill-empty" className="mt-4 text-sm text-slate-500">
+            No orders today yet.
+          </p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul data-testid="bill-list" className="mt-4 divide-y divide-slate-100">
             {orders.map((order) => {
               const paid = order.paymentStatus === 'paid';
               return (
                 <li
                   key={order.id}
+                  data-testid="bill-row"
+                  data-order-id={order.id}
+                  data-table={order.tableNumber}
+                  data-payment-status={order.paymentStatus}
+                  data-total={order.total}
                   className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <p className="font-medium text-slate-900">
                       Table {order.tableNumber}{' '}
                       <span
+                        data-testid="bill-status"
                         className={`ml-1 rounded px-1.5 py-0.5 text-xs font-medium ${
                           paid
                             ? 'bg-emerald-50 text-emerald-800'
@@ -186,10 +208,16 @@ export default function BillingPage() {
                         {order.paymentMethod ? ` · ${order.paymentMethod}` : ''}
                       </span>
                     </p>
-                    <p className="text-sm text-slate-600">
+                    <p data-testid="bill-items" className="text-sm text-slate-600">
                       {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
                     </p>
-                    <p className="text-sm text-slate-500">
+                    <p
+                      data-testid="bill-amounts"
+                      data-subtotal={order.subtotal}
+                      data-cgst={order.cgst}
+                      data-sgst={order.sgst}
+                      className="text-sm text-slate-500"
+                    >
                       Food ₹{order.subtotal} + CGST ₹{order.cgst} + SGST ₹{order.sgst} ={' '}
                       <strong className="text-slate-800">₹{order.total}</strong> · kitchen:{' '}
                       {order.status}
@@ -198,6 +226,7 @@ export default function BillingPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      data-testid="bill-print"
                       onClick={() => printCustomerBill(order)}
                       className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50"
                     >
@@ -206,6 +235,7 @@ export default function BillingPage() {
                     {canManagePayments && !paid && (
                       <>
                         <select
+                          data-testid="bill-method-select"
                           value={methodById[order.id] || 'upi'}
                           onChange={(e) =>
                             setMethodById((prev) => ({
@@ -223,6 +253,7 @@ export default function BillingPage() {
                         </select>
                         <button
                           type="button"
+                          data-testid="bill-mark-paid"
                           disabled={busyId === order.id}
                           onClick={() => onMarkPaid(order)}
                           className="rounded-md bg-teal-700 px-3 py-1.5 text-sm text-white hover:bg-teal-800 disabled:opacity-50"
@@ -234,6 +265,7 @@ export default function BillingPage() {
                     {canManagePayments && paid && (
                       <button
                         type="button"
+                        data-testid="bill-mark-unpaid"
                         disabled={busyId === order.id}
                         onClick={() => onMarkUnpaid(order)}
                         className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
@@ -257,12 +289,14 @@ export default function BillingPage() {
           </p>
           <form onSubmit={onAsk} className="mt-3 flex flex-col gap-2 sm:flex-row">
             <input
+              data-testid="payment-agent-input"
               value={agentMessage}
               onChange={(e) => setAgentMessage(e.target.value)}
               className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
             <button
               type="submit"
+              data-testid="payment-agent-submit"
               disabled={asking}
               className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-800 disabled:opacity-50"
             >
@@ -270,7 +304,10 @@ export default function BillingPage() {
             </button>
           </form>
           {agentReply && (
-            <p className="mt-3 whitespace-pre-wrap rounded-lg bg-white px-3 py-2 text-sm text-slate-800 border border-slate-200">
+            <p
+              data-testid="payment-agent-reply"
+              className="mt-3 whitespace-pre-wrap rounded-lg bg-white px-3 py-2 text-sm text-slate-800 border border-slate-200"
+            >
               {agentReply.reply}
               {agentReply.mode && (
                 <span className="mt-1 block text-xs text-slate-400">mode: {agentReply.mode}</span>

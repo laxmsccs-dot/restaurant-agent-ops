@@ -193,8 +193,10 @@ export default function StockPage() {
 
   if (!canViewStock) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
-        <h1 className="text-2xl font-semibold">Stock locked</h1>
+      <div data-testid="stock-locked" className="rounded-xl border border-amber-200 bg-amber-50 p-6">
+        <h1 data-testid="page-heading" className="text-2xl font-semibold">
+          Stock locked
+        </h1>
         <p className="mt-3 text-slate-700">
           Role <strong>{label}</strong> cannot view groceries. Switch to Owner or Staff /
           Waiter.
@@ -204,10 +206,12 @@ export default function StockPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div data-testid="page-stock" className="space-y-6">
       <header>
         <p className="text-sm font-medium text-teal-700">Stock · groceries</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Stock</h1>
+        <h1 data-testid="page-heading" className="mt-1 text-2xl font-semibold text-slate-900">
+          Stock
+        </h1>
         <p className="mt-2 text-slate-600">
           Track purchases (stock in) and kitchen use / waste (stock out). Low-stock when qty ≤
           reorder level. Storage: {mode}.

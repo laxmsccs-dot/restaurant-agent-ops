@@ -8,7 +8,14 @@
     "server": "node server/index.js",
     "dev:all": "concurrently -n web,api -c teal,magenta \"npm run dev\" \"npm run server\"",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:test": "vite build --mode test",
+    "preview:test": "vite preview --strictPort --host 127.0.0.1",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report",
+    "typecheck:tests": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -20,10 +27,15 @@
     "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.1.8",
+    "@types/node": "^26.2.0",
     "@vitejs/plugin-react": "^4.5.0",
     "concurrently": "^9.1.2",
     "tailwindcss": "^4.1.8",
-    "vite": "^6.3.5"
+    "typescript": "^7.0.2",
+    "vite": "^6.3.5",
+    "zod": "^4.4.3"
   }
 }
